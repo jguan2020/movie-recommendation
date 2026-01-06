@@ -1,0 +1,200 @@
+gritty	13162
+introspective	13031
+inspirational	10112
+poignant	8781
+resilience	8578
+family drama	8085
+emotional	7602
+heartfelt	7136
+comedic	6872
+romantic	6769
+redemption	6427
+nostalgic	5849
+action-packed	5732
+tense	5595
+coming-of-age	5213
+suspenseful	5182
+dark	4947
+friendship	4651
+dramatic	4576
+adventurous	4381
+self-discovery	3768
+historical	3705
+crime drama	3695
+supernatural	3659
+historical drama	3610
+documentary	3453
+lighthearted	3423
+moral ambiguity	3411
+social commentary	3368
+cultural clash	2711
+tragic	2568
+emotional turmoil	2506
+betrayal	2421
+whimsical	2408
+mystery	2386
+intimate	2295
+cultural exploration	2038
+class struggle	1979
+musical	1944
+character-driven	1943
+quirky	1843
+social justice	1759
+artistic	1738
+energetic	1698
+camaraderie	1669
+behind-the-scenes	1603
+sports drama	1572
+ambitious	1500
+personal growth	1491
+investigative	1479
+conflict	1465
+political intrigue	1413
+personal journey	1402
+thrilling	1387
+ambition	1383
+determination	1294
+existential	1141
+sacrifice	1116
+underdog	1077
+chaotic	1051
+rivalry	1005
+biographical	997
+celebratory	971
+controversial	956
+forbidden love	928
+urgent	928
+isolation	878
+live performance	862
+heroic	832
+community	826
+legacy	822
+teamwork	807
+competitive	779
+war drama	759
+unexpected twists	734
+absurdity	726
+music-driven	711
+epic	702
+educational	692
+unrequited love	679
+corruption	672
+haunting	668
+complex relationships	661
+witty	632
+iconic	601
+transformation	587
+activism	567
+generational conflict	525
+power struggle	523
+family-friendly	515
+urban drama	485
+stand-up comedy	464
+wartime drama	447
+sci-fi	421
+irreverent	402
+mistaken identity	400
+visually stunning	399
+raw	388
+small-town charm	378
+cat-and-mouse	366
+societal critique	353
+heist	350
+charming	349
+creative process	339
+hope	336
+western	327
+slice of life	322
+holiday spirit	319
+star-studded	312
+courageous	306
+critical	298
+female empowerment	289
+time travel	268
+engaging	262
+rural life	238
+political	220
+resistance	219
+honor	219
+cinematic history	219
+emotional conflict	215
+true story	213
+social issues	202
+revealing	201
+complicated relationships	184
+rise and fall	177
+experimental	175
+dark secrets	172
+trauma	168
+community struggle	168
+rock 'n' roll	168
+revolutionary	167
+martial arts	163
+dystopian	161
+fate	161
+human connection	160
+faith	153
+longing	152
+youthful	150
+mental health	145
+political turmoil	139
+truth-seeking	135
+counterculture	128
+downfall	116
+danger	114
+jealousy	111
+societal pressure	108
+real-time	106
+tender	103
+global perspective	101
+retrospective	101
+seductive	99
+bold	98
+guilt	97
+diverse	96
+escapism	95
+financial struggle	94
+misadventure	93
+personal stories	91
+feel-good	90
+immigrant struggle	90
+interconnected stories	89
+responsibility	88
+creative	87
+lgbtq+ themes	85
+period drama	84
+concert film	84
+consequences	84
+festive	81
+summer romance	78
+gothic	77
+greed	75
+prison drama	74
+youthful rebellion	72
+social change	71
+celebrity culture	71
+life changes	70
+environmental crisis	69
+unpredictable	68
+media critique	68
+animal rights	66
+childhood innocence	63
+rural struggle	58
+school drama	57
+anti-establishment	55
+misunderstandings	53
+rural charm	52
+shocking	46
+race against time	40
+corporate drama	36
+1970s	32
+systemic critique	29
+rise to fame	28
+free-spirited	28
+captivity	24
+propaganda	21
+bizarre	18
+cerebral	15
+illness	14
+international	11
+heist gone wrong	4

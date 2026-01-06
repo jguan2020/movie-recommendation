@@ -1,0 +1,227 @@
+import os
+from typing import List
+
+import math
+import numpy as np
+import psycopg2
+from dotenv import load_dotenv
+from openai import OpenAI
+from psycopg2.extras import RealDictCursor
+import streamlit as st
+
+load_dotenv()
+
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
+CANONICAL_PATH = os.getenv("CANONICAL_PATH", "canonical_top.txt")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+
+@st.cache_resource(show_spinner=False)
+def get_conn():
+    if not DATABASE_URL:
+        raise RuntimeError("Set DATABASE_URL for the Postgres connection.")
+    return psycopg2.connect(DATABASE_URL, sslmode="require")
+
+
+@st.cache_resource(show_spinner=False)
+def get_embedder():
+    if not OPENAI_API_KEY:
+        raise RuntimeError("Set OPENAI_API_KEY for embeddings.")
+    client = OpenAI(api_key=OPENAI_API_KEY)
+    return client
+
+
+@st.cache_resource(show_spinner=False)
+def load_canonical_tags() -> List[str]:
+    path = CANONICAL_PATH
+    tags: List[str] = []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                if "\t" in line:
+                    tag = line.split("\t", 1)[0].strip()
+                else:
+                    tag = line.strip()
+                if tag:
+                    tags.append(tag)
+    except FileNotFoundError:
+        raise RuntimeError(f"Canonical tag file not found: {path}")
+    return tags
+
+
+@st.cache_resource(show_spinner=False)
+def embed_canonicals():
+    tags = load_canonical_tags()
+    client = get_embedder()
+    resp = client.embeddings.create(model=EMBED_MODEL, input=tags)
+    vectors = np.array([d.embedding for d in resp.data], dtype=np.float32)
+    return tags, vectors
+
+
+def map_query_to_tags(query: str, top_k: int = 5) -> List[str]:
+    if not query.strip():
+        return []
+    tags, canon_vectors = embed_canonicals()
+    client = get_embedder()
+    resp = client.embeddings.create(model=EMBED_MODEL, input=[query])
+    qvec = np.array(resp.data[0].embedding, dtype=np.float32)
+    # cosine similarity
+    qnorm = np.linalg.norm(qvec) + 1e-8
+    norms = np.linalg.norm(canon_vectors, axis=1) + 1e-8
+    sims = (canon_vectors @ qvec) / (norms * qnorm)
+    top_idx = sims.argsort()[-top_k:][::-1]
+    return [tags[i] for i in top_idx]
+
+
+@st.cache_data(show_spinner=False)
+def load_languages() -> List[str]:
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT language FROM movies WHERE language IS NOT NULL ORDER BY language;")
+        return [row[0] for row in cur.fetchall()]
+
+
+LANG_NAMES = {
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "pt": "Portuguese",
+    "ru": "Russian",
+    "hi": "Hindi",
+}
+
+
+def fetch_movies(language: str, tags: List[str], limit: int = 50):
+    clauses = []
+    params = []
+
+    has_tags = bool(tags)
+
+    match_expr = "0"
+    if has_tags:
+        match_expr = (
+            "cardinality((SELECT array(SELECT unnest(keywords) INTERSECT SELECT unnest(%s::text[]))))"
+        )
+        params.append(tags)  # match_expr param first
+
+    if language and language != "Any":
+        clauses.append("language = %s")
+        params.append(language)
+
+    if has_tags:
+        clauses.append("keywords && %s::text[]")
+        params.append(tags)
+
+    where = "WHERE " + " AND ".join(clauses) if clauses else ""
+
+    sql = f"""
+        SELECT title, release_date, rating, runtime, popularity, genres, poster_path, keywords,
+               {match_expr} AS match_count
+        FROM movies
+        {where}
+        ORDER BY match_count DESC, popularity DESC NULLS LAST
+        LIMIT %s;
+    """
+    params.append(limit)
+
+    with get_conn() as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
+
+
+def main():
+    st.title("Find A Movie")
+    st.write("Search from only the top rated and popular movies.")
+
+    codes = load_languages()
+    lang_options = ["Any"] + [f"{LANG_NAMES.get(code, code)} ({code})" for code in codes]
+    default_idx = 0
+    if "English (en)" in lang_options:
+        default_idx = lang_options.index("English (en)")
+    language_display = st.selectbox("Language", options=lang_options, index=default_idx)
+    language = None if language_display == "Any" else language_display.split("(")[-1].rstrip(")")
+
+    overview_query = st.text_area(
+        "Describe what you want",
+        "",
+        height=80,
+        help="Type anything: e.g., 'comeback story with a redemption arc and some action'.",
+    )
+
+    results = []
+    chosen_tags: List[str] = []
+    if st.button("Find movies"):
+        with st.spinner("Finding movies..."):
+            chosen_tags = map_query_to_tags(overview_query, top_k=5)
+            results = fetch_movies(language, chosen_tags, limit=50)
+
+    if chosen_tags:
+        st.write(f"Matched tags: {', '.join(chosen_tags)}")
+
+    st.write(f"Showing {len(results)} result(s).")
+    IMG_BASE = "https://image.tmdb.org/t/p/w342"
+
+    def match_label(match_count: int, tag_count: int):
+        if tag_count <= 0:
+            return ""
+        if match_count <= 0:
+            return "No Match"
+        high = max(1, math.floor(0.8 * tag_count))
+        moderate = max(1, math.floor(0.6 * tag_count))
+        low = max(1, math.floor(0.4 * tag_count))
+        very_low = max(1, math.floor(0.2 * tag_count))
+        if match_count >= tag_count:
+            return "Very High Match"
+        if match_count >= high:
+            return "High Match"
+        if match_count >= moderate:
+            return "Moderate Match"
+        if match_count >= low:
+            return "Low Match"
+        if match_count >= very_low:
+            return "Very Low Match"
+        return "No Match"
+
+    tag_count = len(chosen_tags)
+
+    # Group results by match label and render sections
+    grouped = {}
+    for row in results:
+        label = match_label(int(row.get("match_count") or 0), tag_count)
+        grouped.setdefault(label, []).append(row)
+
+    label_order = ["Very High Match", "High Match", "Moderate Match", "Low Match", "Very Low Match", "No Match"]
+    for label in label_order:
+        bucket = grouped.get(label, [])
+        if not bucket:
+            continue
+        st.markdown(f"### {label} ({len(bucket)})")
+        for row in bucket:
+            with st.container():
+                cols = st.columns([1, 3])
+                if row.get("poster_path"):
+                    cols[0].image(IMG_BASE + row["poster_path"], width=140)
+                title_line = f"**{row.get('title','')}**"
+                meta_parts = []
+                if row.get("release_date"):
+                    meta_parts.append(str(row["release_date"]))
+                if row.get("rating"):
+                    meta_parts.append(row["rating"])
+                if row.get("runtime"):
+                    meta_parts.append(f"{row['runtime']} min")
+                meta = " • ".join(meta_parts)
+                genres = ", ".join(row.get("genres") or [])
+                cols[1].markdown(f"{title_line}\n\n{meta}\n\n_{genres}_")
+
+
+
+if __name__ == "__main__":
+    main()

@@ -1,200 +1,200 @@
-gritty	13162
-introspective	13031
-inspirational	10112
-poignant	8781
-resilience	8578
-family drama	8085
-emotional	7602
-heartfelt	7136
-comedic	6872
-romantic	6769
-redemption	6427
-nostalgic	5849
-action-packed	5732
-tense	5595
-coming-of-age	5213
-suspenseful	5182
-dark	4947
-friendship	4651
-dramatic	4576
-adventurous	4381
-self-discovery	3768
-historical	3705
-crime drama	3695
-supernatural	3659
-historical drama	3610
-documentary	3453
-lighthearted	3423
-moral ambiguity	3411
-social commentary	3368
-cultural clash	2711
-tragic	2568
-emotional turmoil	2506
-betrayal	2421
-whimsical	2408
-mystery	2386
-intimate	2295
-cultural exploration	2038
-class struggle	1979
-musical	1944
-character-driven	1943
-quirky	1843
-social justice	1759
-artistic	1738
-energetic	1698
-camaraderie	1669
-behind-the-scenes	1603
-sports drama	1572
-ambitious	1500
-personal growth	1491
-investigative	1479
-conflict	1465
-political intrigue	1413
-personal journey	1402
-thrilling	1387
-ambition	1383
-determination	1294
-existential	1141
-sacrifice	1116
-underdog	1077
-chaotic	1051
-rivalry	1005
-biographical	997
-celebratory	971
-controversial	956
-forbidden love	928
-urgent	928
-isolation	878
-live performance	862
-heroic	832
-community	826
-legacy	822
-teamwork	807
-competitive	779
-war drama	759
-unexpected twists	734
-absurdity	726
-music-driven	711
-epic	702
-educational	692
-unrequited love	679
-corruption	672
-haunting	668
-complex relationships	661
-witty	632
-iconic	601
-transformation	587
-activism	567
-generational conflict	525
-power struggle	523
-family-friendly	515
-urban drama	485
-stand-up comedy	464
-wartime drama	447
-sci-fi	421
-irreverent	402
-mistaken identity	400
-visually stunning	399
-raw	388
-small-town charm	378
-cat-and-mouse	366
-societal critique	353
-heist	350
-charming	349
-creative process	339
-hope	336
-western	327
-slice of life	322
-holiday spirit	319
-star-studded	312
-courageous	306
-critical	298
-female empowerment	289
-time travel	268
-engaging	262
-rural life	238
-political	220
-resistance	219
-honor	219
-cinematic history	219
-emotional conflict	215
-true story	213
-social issues	202
-revealing	201
-complicated relationships	184
-rise and fall	177
-experimental	175
-dark secrets	172
-trauma	168
-community struggle	168
-rock 'n' roll	168
-revolutionary	167
-martial arts	163
-dystopian	161
-fate	161
-human connection	160
-faith	153
-longing	152
-youthful	150
-mental health	145
-political turmoil	139
-truth-seeking	135
-counterculture	128
-downfall	116
-danger	114
-jealousy	111
-societal pressure	108
-real-time	106
-tender	103
-global perspective	101
-retrospective	101
-seductive	99
-bold	98
-guilt	97
-diverse	96
-escapism	95
-financial struggle	94
-misadventure	93
-personal stories	91
-feel-good	90
-immigrant struggle	90
-interconnected stories	89
-responsibility	88
-creative	87
-lgbtq+ themes	85
-period drama	84
-concert film	84
-consequences	84
-festive	81
-summer romance	78
-gothic	77
-greed	75
-prison drama	74
-youthful rebellion	72
-social change	71
-celebrity culture	71
-life changes	70
-environmental crisis	69
-unpredictable	68
-media critique	68
-animal rights	66
-childhood innocence	63
-rural struggle	58
-school drama	57
-anti-establishment	55
-misunderstandings	53
-rural charm	52
-shocking	46
-race against time	40
-corporate drama	36
-1970s	32
-systemic critique	29
-rise to fame	28
-free-spirited	28
-captivity	24
-propaganda	21
-bizarre	18
-cerebral	15
-illness	14
-international	11
-heist gone wrong	4
+biography/true story	6744
+comedy	4952
+romance	3458
+music/bands	3188
+action	2867
+family	2650
+crime	2562
+thriller	2355
+filmmaking	2346
+coming-of-age	2318
+mystery	1968
+literary adaptation	1942
+war	1918
+friendship	1873
+television	1751
+film noir	1635
+adventure	1558
+revenge	1553
+military	1481
+historical	1466
+theatre	1466
+animation	1446
+sports	1411
+murder	1406
+investigation	1267
+music	1215
+survival	1209
+true story	1156
+fantasy	1083
+1960s	1053
+professional wrestling	1051
+small town	960
+children	904
+courtroom/legal	899
+sequel	884
+heist	883
+spies/espionage	880
+school	878
+censorship	864
+science fiction	858
+live performance	852
+marriage	850
+psychological	830
+journalism/investigation	820
+christmas	815
+grief	813
+police	811
+road trip	799
+social issues	780
+organized crime	777
+urban life	777
+religion	771
+revolution	771
+pay-per-view	737
+rock	727
+violence	727
+period piece	726
+disability	717
+family conflict	710
+samurai	707
+political intrigue	705
+redemption	694
+prison	689
+prostitution	680
+modeling	620
+politics	605
+kidnapping	594
+mentorship	581
+racism	580
+aliens	576
+animals	570
+immigration	555
+pirates	550
+colonialism	548
+tragedy	538
+terrorism	535
+remake	527
+relationships	527
+female protagonist	516
+ensemble cast	509
+celebrity	506
+poverty	494
+western	491
+adoption	488
+dance	486
+robots	485
+activism	482
+hip hop	481
+vampires	479
+desert	477
+feminism	474
+video games	470
+holocaust	455
+art	450
+lgbt	446
+voice acting	437
+identity	435
+cold war	433
+live album	429
+cultural clash	423
+singer-songwriter	422
+workplace	411
+outlaws	410
+siege	408
+self-discovery	401
+public health	395
+civil war	385
+biblical	384
+philosophy	380
+monarchy	379
+poetry	376
+island	372
+painting	372
+musicians	370
+technology	369
+box office	368
+dragons	363
+consumerism	360
+touring	359
+aviation	358
+domestic life	354
+isolation	353
+19th century	351
+royalty	350
+drug addiction	347
+screenwriting	338
+auto racing	336
+surrealism	334
+music industry	331
+motherhood	325
+environmentalism	322
+resistance	318
+transgender	310
+awards	309
+college	308
+civil rights	303
+spirituality	297
+manga	295
+medieval	285
+fashion	282
+public domain	278
+social media	276
+deception	273
+counterculture	272
+working-class	269
+alcoholism	263
+international co-production	259
+archaeology	258
+great depression	257
+mental illness	251
+rivalry	251
+nightlife	248
+agriculture	246
+photography	245
+food	244
+mountains	237
+championships	232
+multilingual	230
+slavery	226
+frontier	224
+transformation	222
+archival footage	220
+streaming release	218
+pilgrimage	213
+gambling	203
+corporate corruption	201
+nationalism	198
+nature	196
+veterans	194
+cars	185
+native americans	184
+nuclear weapons	176
+tradition	174
+river	167
+underwater	157
+american dream	153
+country	151
+band breakup	150
+dinosaurs	148
+chart success	147
+philanthropy	144
+train	143
+black-and-white	137
+exile	135
+deafness	134
+technicolor	128
+haunted house	126
+dogs	125
+special effects	123
+humanitarian aid	113
+fandom	108
+career retrospective	108
+underworld	104
+mining	104
+hindi-language	95
+islam	72
+land dispute	57
+tribal conflict	36
+romani	27
+israeli-palestinian conflict	17

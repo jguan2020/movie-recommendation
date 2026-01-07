@@ -62,19 +62,27 @@ def embed_canonicals():
     return tags, vectors
 
 
-def map_query_to_tags(query: str, top_k: int = 5) -> List[str]:
-    if not query.strip():
+def map_query_to_tags(query: str) -> List[str]:
+    tokens = [t.strip() for t in query.split(",") if t.strip()]
+    if not tokens:
         return []
     tags, canon_vectors = embed_canonicals()
     client = get_embedder()
-    resp = client.embeddings.create(model=EMBED_MODEL, input=[query])
-    qvec = np.array(resp.data[0].embedding, dtype=np.float32)
-    # cosine similarity
-    qnorm = np.linalg.norm(qvec) + 1e-8
+    resp = client.embeddings.create(model=EMBED_MODEL, input=tokens)
+    token_vectors = np.array([d.embedding for d in resp.data], dtype=np.float32)
     norms = np.linalg.norm(canon_vectors, axis=1) + 1e-8
-    sims = (canon_vectors @ qvec) / (norms * qnorm)
-    top_idx = sims.argsort()[-top_k:][::-1]
-    return [tags[i] for i in top_idx]
+
+    chosen: List[str] = []
+    seen = set()
+    for vec in token_vectors:
+        qnorm = np.linalg.norm(vec) + 1e-8
+        sims = (canon_vectors @ vec) / (norms * qnorm)
+        idx = int(sims.argmax())
+        tag = tags[idx]
+        if tag not in seen:
+            seen.add(tag)
+            chosen.append(tag)
+    return chosen
 
 
 @st.cache_data(show_spinner=False)
@@ -108,7 +116,7 @@ def fetch_movies(language: str, tags: List[str], limit: int = 50):
     match_expr = "0"
     if has_tags:
         match_expr = (
-            "cardinality((SELECT array(SELECT unnest(keywords) INTERSECT SELECT unnest(%s::text[]))))"
+            "cardinality((SELECT array(SELECT unnest(keywords_topics) INTERSECT SELECT unnest(%s::text[]))))"
         )
         params.append(tags)  # match_expr param first
 
@@ -117,13 +125,13 @@ def fetch_movies(language: str, tags: List[str], limit: int = 50):
         params.append(language)
 
     if has_tags:
-        clauses.append("keywords && %s::text[]")
+        clauses.append("keywords_topics && %s::text[]")
         params.append(tags)
 
     where = "WHERE " + " AND ".join(clauses) if clauses else ""
 
     sql = f"""
-        SELECT title, release_date, rating, runtime, popularity, genres, poster_path, keywords,
+        SELECT title, release_date, rating, runtime, popularity, genres, poster_path, keywords_topics,
                {match_expr} AS match_count
         FROM movies
         {where}
@@ -139,7 +147,43 @@ def fetch_movies(language: str, tags: List[str], limit: int = 50):
 
 def main():
     st.title("Find A Movie")
-    st.write("Search from only the top rated and popular movies.")
+    st.markdown(
+        """
+        <style>
+        .stApp {background: linear-gradient(135deg, #0f172a 0%, #0b3b5a 40%, #0b172a 100%); color: #e2e8f0;}
+        .block-container {padding-top: 1.5rem; padding-bottom: 2rem;}
+        #MainMenu {visibility: hidden;}
+        header {visibility: hidden;}
+        footer {visibility: hidden;}
+        div[data-testid="stToolbar"], div[data-testid="stDecoration"], div[data-testid="stStatusWidget"] {display: none !important;}
+        .hero {background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px;}
+        .hero h1 {margin: 0 0 6px 0; color: #e2e8f0;}
+        .hero p {margin: 0; color: #cbd5e1; font-size: 14px;}
+        label {color: #f8fafc !important;}
+        .input-card {background: #f8fafc; border-radius: 14px; padding: 14px 16px; border: 1px solid #e2e8f0; color: #0f172a;}
+        .input-card label {color: #f8fafc !important; font-weight: 600;}
+        .stTextArea textarea {background: #f1f5f9; border-radius: 10px; border: 1px solid #cbd5e1;}
+        .stSelectbox [data-baseweb="select"] {background: #f1f5f9; border-radius: 10px; border: 1px solid #cbd5e1;}
+        .stButton>button {background: linear-gradient(135deg, #22c55e, #16a34a); color: white; border: none; border-radius: 10px; padding: 0.6rem 1.1rem; font-weight: 600;}
+        .stButton>button:hover {transform: translateY(-1px); box-shadow: 0 8px 18px rgba(22,163,74,0.25);}
+        .result-card {border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#f9fafb;}
+        .result-card strong {color: #0f1222;}
+        .pill {display:inline-block;padding:2px 10px;border-radius:999px;background:#e0f2fe;color:#0f172a;margin-right:6px;margin-bottom:4px;font-size:12px;}
+        .meta {color:#64748b;font-size:13px;margin:4px 0;}
+        .matched {color:#0ea5e9;font-weight:600;}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        <div class="hero">
+          <h1>Find A Movie</h1>
+          <p>Describe vibes or themes, and we’ll match them to curated, tagged films.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     codes = load_languages()
     lang_options = ["Any"] + [f"{LANG_NAMES.get(code, code)} ({code})" for code in codes]
@@ -149,22 +193,25 @@ def main():
     language_display = st.selectbox("Language", options=lang_options, index=default_idx)
     language = None if language_display == "Any" else language_display.split("(")[-1].rstrip(")")
 
-    overview_query = st.text_area(
-        "Describe what you want",
-        "",
-        height=80,
-        help="Type anything: e.g., 'comeback story with a redemption arc and some action'.",
-    )
+    with st.container():
+        overview_query = st.text_area(
+            "Describe what you want (comma-separated keywords)",
+            "",
+            height=80,
+            help="Example: dystopian, robot, war",
+        )
+
 
     results = []
     chosen_tags: List[str] = []
     if st.button("Find movies"):
         with st.spinner("Finding movies..."):
-            chosen_tags = map_query_to_tags(overview_query, top_k=5)
+            chosen_tags = map_query_to_tags(overview_query)
             results = fetch_movies(language, chosen_tags, limit=50)
 
     if chosen_tags:
-        st.write(f"Matched tags: {', '.join(chosen_tags)}")
+        st.write("Matched tags:")
+        st.write(" ".join([f"`{t}`" for t in chosen_tags]))
 
     st.write(f"Showing {len(results)} result(s).")
     IMG_BASE = "https://image.tmdb.org/t/p/w342"
@@ -209,7 +256,7 @@ def main():
                 cols = st.columns([1, 3])
                 if row.get("poster_path"):
                     cols[0].image(IMG_BASE + row["poster_path"], width=140)
-                title_line = f"**{row.get('title','')}**"
+                title_text = row.get("title", "") or ""
                 meta_parts = []
                 if row.get("release_date"):
                     meta_parts.append(str(row["release_date"]))
@@ -219,7 +266,20 @@ def main():
                     meta_parts.append(f"{row['runtime']} min")
                 meta = " • ".join(meta_parts)
                 genres = ", ".join(row.get("genres") or [])
-                cols[1].markdown(f"{title_line}\n\n{meta}\n\n_{genres}_")
+                matched = ", ".join(
+                    sorted(set(row.get("keywords_topics") or []) & set(chosen_tags))
+                )
+                cols[1].markdown(
+                    f"<div class='result-card'><strong>{title_text}</strong>"
+                    f"<div class='meta'>{meta}</div>"
+                    f"<div class='meta'>{genres}</div>"
+                    + (f"<div class='meta matched'>Matches: {matched}</div>" if matched else "")
+                    + "</div>",
+                    unsafe_allow_html=True,
+                )
+                if row.get("keywords_topics"):
+                    pills = " ".join(f"<span class='pill'>{t}</span>" for t in row["keywords_topics"][:10])
+                    cols[1].markdown(pills, unsafe_allow_html=True)
 
 
 
